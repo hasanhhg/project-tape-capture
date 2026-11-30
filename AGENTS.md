@@ -4,9 +4,9 @@
 
 Updated: 2026-11-30, Claude
 
-- Done: recorder, VM script (now reads Ubuntu's qcow2 disk), tests and CI green, community files.
+- Done: release v1.0.0 published (tag, GitHub release, CHANGELOG), tests and CI green.
 - Busy: nothing.
-- Next: GitHub release v1.0.0 (CHANGELOG ready) once the owner says "release".
+- Next: answer issues and hardware reports; add reports to the README hardware list.
 - Watch: the fixed VM disk has not been boot-tested yet. Public repo: no personal details.
 
 ## Rules for this repo
