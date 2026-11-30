@@ -4,7 +4,7 @@
 
 Updated: 2026-11-30, Claude
 
-- Done: release v1.0.0 published (tag, GitHub release, CHANGELOG), tests and CI green.
+- Done: renamed to VHS to Digital (old repo links redirect); release v1.0.0 out; CI green.
 - Busy: nothing.
 - Next: answer issues and hardware reports; add reports to the README hardware list.
 - Watch: the fixed VM disk has not been boot-tested yet. Public repo: no personal details.
