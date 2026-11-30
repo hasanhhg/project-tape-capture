@@ -1,0 +1,59 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux recorder
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg, shellcheck and cloud-init
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg shellcheck cloud-init
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Check the shell scripts
+        run: shellcheck -S warning linux/*.sh
+
+      - name: Check the VM's cloud-init file
+        run: |
+          sed -e 's/__HOSTNAME__/tapevm/' -e 's/__USER__/capture/' \
+              -e 's|__SSH_KEY__|ssh-ed25519 AAAA-placeholder-key-for-tests test|' \
+              windows-vm/cloud-init/user-data.template > /tmp/user-data
+          cloud-init schema --config-file /tmp/user-data --annotate
+
+      - name: Record fake tapes (PAL and NTSC) and check them
+        run: python -m pytest -v tests/
+
+  windows:
+    name: Windows VM scripts
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint the PowerShell scripts
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $found = Invoke-ScriptAnalyzer -Path windows-vm, tests -Recurse -Severity Error
+          $found | Format-Table -AutoSize
+          if ($found) { exit 1 }
+
+      - name: Test the seed disk and the VHD footer
+        shell: powershell
+        run: .\tests\test-windows-vm.ps1

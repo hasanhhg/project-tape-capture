@@ -19,5 +19,9 @@ Updated: 2026-11-30, Claude
 - Keep it usable by non-developers: plain words in the README, every step a command they can
   paste.
 - Pure ASCII in `.ps1` files: Windows PowerShell 5.1 reads a file without BOM as ANSI.
-- Test the recorder without a grabber: `TAPECAP_FAKE=1 TAPECAP_STOP_AFTER=5 python3 tapecap.py run --once`
-  (also once with `TAPECAP_STANDARD=ntsc`). Test the VM script with `-DryRun`.
+- Tests: `python3 -m pytest tests/` (records fake PAL and NTSC tapes, needs Linux + ffmpeg) and
+  `tests\test-windows-vm.ps1`. GitHub Actions (`.github/workflows/tests.yml`) runs both plus
+  shellcheck, PSScriptAnalyzer and a cloud-init schema check on every push: keep it green.
+- Test the VM script with `-DryRun`. `build-tapevm.ps1` can be dot-sourced for its functions only.
+- Releases: version in `tapecap.py` (`__version__`) and `CHANGELOG.md`. Tag and publish a
+  GitHub release only when the owner says "release".

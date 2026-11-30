@@ -152,6 +152,9 @@ function Get-VmAddress([string]$VmName) {
         Where-Object { $_ -match '^\d+\.\d+\.\d+\.\d+$' } | Select-Object -First 1
 }
 
+# Loaded with ". .\build-tapevm.ps1" (the tests do that): define the functions, build nothing.
+if ($MyInvocation.InvocationName -eq '.') { return }
+
 try {
     if ($DryRun) { Write-Host 'DRY RUN: nothing is downloaded or created in Hyper-V. A test seed disk goes to your TEMP folder.' -ForegroundColor Yellow }
 

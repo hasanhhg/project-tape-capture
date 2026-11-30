@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as the README says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do **not** attach recordings, pictures of people or names:
+        tapes are private. The text output asked for below is enough.
+  - type: dropdown
+    id: route
+    attributes:
+      label: Route
+      options:
+        - "A. Linux computer"
+        - "B. Ubuntu USB stick"
+        - "C. Windows with a Hyper-V virtual machine"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: "I pressed play on the camera, but the recording never started."
+    validations:
+      required: true
+  - type: input
+    id: grabber
+    attributes:
+      label: Grabber
+      description: Brand and model, plus its line from `lsusb`.
+      placeholder: "Envivo ENV-1335, ID 1d19:6108"
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: Camera or player, and tape type
+      placeholder: "Sony Handycam, Video8, PAL"
+  - type: input
+    id: system
+    attributes:
+      label: Linux version
+      description: Output of `lsb_release -ds; uname -r; ffmpeg -version | head -1`
+  - type: textarea
+    id: probe
+    attributes:
+      label: Output of `python3 tapecap.py probe`
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Lines from log.txt, run.log or the tape's .json report
+      render: text

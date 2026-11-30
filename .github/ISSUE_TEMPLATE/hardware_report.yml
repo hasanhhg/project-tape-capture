@@ -1,0 +1,59 @@
+name: Hardware report
+description: Tell others whether your grabber, camera or player worked. Failures help too.
+labels: [hardware]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Your report goes into the compatibility list in the README. Thank you!
+  - type: input
+    id: grabber
+    attributes:
+      label: Grabber
+      description: Brand and model, plus its line from `lsusb`.
+      placeholder: "Hauppauge USB-Live2, ID 2040:c200"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Camera or player
+      placeholder: "Panasonic VHS player"
+    validations:
+      required: true
+  - type: dropdown
+    id: standard
+    attributes:
+      label: TV standard
+      options: [PAL, NTSC, SECAM, "Not sure"]
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Route
+      options:
+        - "A. Linux computer"
+        - "B. Ubuntu USB stick"
+        - "C. Windows with a Hyper-V virtual machine"
+    validations:
+      required: true
+  - type: checkboxes
+    id: result
+    attributes:
+      label: What worked?
+      options:
+        - label: Picture
+        - label: Sound
+        - label: Automatic start and stop
+        - label: Whole tapes without problems
+  - type: input
+    id: system
+    attributes:
+      label: Linux version
+      description: Output of `lsb_release -ds; uname -r`
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Settings you had to change, missing frames per tape, anything others should know.

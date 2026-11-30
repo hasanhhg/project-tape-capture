@@ -34,7 +34,8 @@ import threading
 import time
 from pathlib import Path
 
-BASE = Path(os.environ.get("TAPECAP_DIR", Path.home() / "tapes"))
+__version__ = "1.0.0"
+BASE =Path(os.environ.get("TAPECAP_DIR", Path.home() / "tapes"))
 RAW, DONE, TESTS = BASE / "raw", BASE / "done", BASE / "tests"
 STATE, STOPFLAG, LOG = BASE / "state.json", BASE / "stop", BASE / "log.txt"
 FAKE = os.environ.get("TAPECAP_FAKE") == "1"
@@ -472,7 +473,8 @@ def cmd_view(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
+    ap.add_argument("--version", action="version", version=f"tapecap {__version__}")
+    sub =ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--once", action="store_true", help="quit after the first finished tape")
     t = sub.add_parser("test")

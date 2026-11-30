@@ -1,10 +1,17 @@
 # tape-capture
 
+[![tests](https://github.com/hasanhhg/project-tape-capture/actions/workflows/tests.yml/badge.svg)](https://github.com/hasanhhg/project-tape-capture/actions/workflows/tests.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![platform: Linux](https://img.shields.io/badge/platform-Linux-informational)
+![tapes: Video8, Hi8, VHS](https://img.shields.io/badge/tapes-Video8%20%7C%20Hi8%20%7C%20VHS-orange)
+
 **Digitize old camcorder tapes (Video8, Hi8, VHS) without babysitting them.**
 
 Connect the camera to a cheap USB video grabber, plug the grabber into a Linux computer, and
 press play. The recorder starts by itself, notices when the tape has ended, trims the empty
 blue screen, checks the result, and is ready for the next tape straight away.
+
+![The recorder starts, catches a tape when the camera plays, and saves it with a check line](docs/demo.svg)
 
 ```mermaid
 flowchart LR
@@ -18,15 +25,17 @@ flowchart LR
 1. [Why this exists](#why-this-exists)
 2. [What you get](#what-you-get)
 3. [What you need](#what-you-need)
-4. [Choose your route](#choose-your-route)
-5. [Quick start on Linux](#quick-start-on-linux)
-6. [Recording your tapes](#recording-your-tapes)
-7. [Checking the results](#checking-the-results)
-8. [Settings](#settings)
-9. [Troubleshooting](#troubleshooting)
-10. [Other routes: USB stick and Windows](#other-routes)
-11. [How it works](#how-it-works)
-12. [Credits and license](#credits-and-license)
+4. [Compatible hardware](#compatible-hardware)
+5. [Choose your route](#choose-your-route)
+6. [Quick start on Linux](#quick-start-on-linux)
+7. [Recording your tapes](#recording-your-tapes)
+8. [Checking the results](#checking-the-results)
+9. [Settings](#settings)
+10. [Troubleshooting](#troubleshooting)
+11. [Other routes: USB stick and Windows](#other-routes)
+12. [How it works](#how-it-works)
+13. [Contributing](#contributing)
+14. [Credits and license](#credits-and-license)
 
 ---
 
@@ -80,6 +89,19 @@ to step 6.
 > [!NOTE]
 > NTSC tapes (America, Japan) are supported in the code but have not been tested with a real
 > NTSC tape yet. If you try it, please open an issue and say how it went.
+
+## Compatible hardware
+
+| Grabber | USB id | Picture | Sound | Status |
+|---|---|:---:|:---:|---|
+| Envivo ENV-1335 "VHS to DVD Maker" | `1d19:6108` | yes | yes | Tested, many full tapes |
+| Bauhn DVD Maker DK8723 | `1d19:6108` | expected | expected | Same design as the Envivo, not tested |
+| Hauppauge USB-Live2 | `2040:c200` | expected | expected | Same chip family and driver settings, not tested |
+| Cheap "AV to USB2.0" sticks (MacroSilicon) | `534d:0021` | no | no | Not supported: they compress the picture to 720x480 MJPEG |
+
+Run `lsusb` on Linux to see the USB id of your grabber. Tried a grabber, camera or player?
+Please [send a hardware report](https://github.com/hasanhhg/project-tape-capture/issues/new?template=hardware_report.yml),
+also when it did not work. Every report goes into this list.
 
 ## Choose your route
 
@@ -439,7 +461,25 @@ windows-vm/
   connect-tapevm.ps1    logs in to it with SSH
   cloud-init/
     user-data.template  first-boot setup of the virtual machine
+tests/                  automatic tests, run on GitHub for every change
+docs/                   pictures for this README
 ```
+
+---
+
+## Contributing
+
+Help is very welcome, and you do not need to be a developer:
+
+- **Tried it?** Send a [hardware report](https://github.com/hasanhhg/project-tape-capture/issues/new?template=hardware_report.yml),
+  so the [compatible hardware](#compatible-hardware) list grows.
+- **Something broken?** Open a [bug report](https://github.com/hasanhhg/project-tape-capture/issues/new?template=bug_report.yml).
+- **A question?** Ask in [Discussions](https://github.com/hasanhhg/project-tape-capture/discussions).
+- **Want to change code?** Read [CONTRIBUTING.md](CONTRIBUTING.md). Everything can be tested
+  without a camera, with the built-in fake tape.
+
+Never post recordings or names in public: tapes are private memories. Security problems go
+through [SECURITY.md](SECURITY.md). Changes are listed in the [CHANGELOG](CHANGELOG.md).
 
 ---
 

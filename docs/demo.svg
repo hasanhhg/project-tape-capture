@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="236" viewBox="0 0 960 236" role="img" aria-label="Terminal showing the recorder start, catch a tape when the camera plays, and save it with a check line">
+  <title>tape-capture recording a tape (example output)</title>
+  <rect width="960" height="236" rx="10" fill="#0d1117"/>
+  <path d="M10 0h940a10 10 0 0 1 10 10v24H0V10A10 10 0 0 1 10 0z" fill="#161b22"/>
+  <circle cx="22" cy="17" r="6" fill="#ff5f57"/>
+  <circle cx="42" cy="17" r="6" fill="#febc2e"/>
+  <circle cx="62" cy="17" r="6" fill="#28c840"/>
+  <text x="480" y="22" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e">Recording a tape (example output)</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" fill="#e6edf3" xml:space="preserve" style="white-space:pre">
+    <text x="20" y="62"><tspan fill="#7ee787">$</tspan> ./start-recorder.sh</text>
+    <text x="20" y="84">recorder started. Press play on the camera.</text>
+    <text x="20" y="106"><tspan fill="#7ee787">$</tspan> tail -f ~/tapes/run.log</text>
+    <text x="20" y="128"><tspan fill="#8b949e">10:00:00</tspan>  Ready. Press play on the camera. A tape counts as ended after 90 s of blue screen.</text>
+    <text x="20" y="150"><tspan fill="#8b949e">10:00:06</tspan>  <tspan fill="#7ee787">Picture: a tape is playing, keeping this recording.</tspan></text>
+    <text x="20" y="172"><tspan fill="#8b949e">11:29:40</tspan>  Tape ended (no picture for 90 s). Saving it in the background; already recording again.</text>
+    <text x="20" y="194"><tspan fill="#8b949e">11:35:12</tspan>  <tspan fill="#79c0ff">Saved tape_2026-01-01_10-00-00.mkv:</tspan> 1:28:04  131960 frames  6.1 GB</text>
+    <text x="20" y="216">          <tspan fill="#d29922">CHECK: 140 frames missing in 131 places</tspan>  <tspan fill="#8b949e"># normal for old tapes</tspan></text>
+  </g>
+</svg>
