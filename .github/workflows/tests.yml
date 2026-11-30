@@ -13,14 +13,14 @@ jobs:
     name: Linux recorder
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install ffmpeg, shellcheck and cloud-init
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg shellcheck cloud-init
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -44,7 +44,7 @@ jobs:
     name: Windows VM scripts
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Lint the PowerShell scripts
         shell: pwsh
