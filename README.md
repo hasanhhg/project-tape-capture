@@ -364,7 +364,7 @@ This route builds an Ubuntu virtual machine on Windows and passes the grabber in
    powershell -ExecutionPolicy Bypass -File .\build-tapevm.ps1
    ```
 
-   The script downloads the official Ubuntu 26.04 cloud image (about 0.8 GB, checked against
+   The script downloads the official Ubuntu 26.04 cloud image (about 0.9 GB, checked against
    Ubuntu's SHA256 list), turns it into a Hyper-V disk using only tools built into Windows,
    creates an SSH key for you, creates the virtual machine and waits for its first boot (often
    5 to 15 minutes).

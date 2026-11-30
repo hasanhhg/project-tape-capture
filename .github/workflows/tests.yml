@@ -40,11 +40,35 @@ jobs:
       - name: Record fake tapes (PAL and NTSC) and check them
         run: python -m pytest -v tests/
 
+  qcow2-disks:
+    name: qcow2 test disks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Make qcow2 test disks with the real qemu-img
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-utils
+          sh tests/make-qcow2-fixtures.sh qcow2
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qcow2-disks
+          path: qcow2
+          retention-days: 3
+
   windows:
     name: Windows VM scripts
+    needs: qcow2-disks
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: qcow2-disks
+          path: qcow2
 
       - name: Lint the PowerShell scripts
         shell: pwsh
@@ -54,6 +78,6 @@ jobs:
           $found | Format-Table -AutoSize
           if ($found) { exit 1 }
 
-      - name: Test the seed disk and the VHD footer
+      - name: Test the seed disk, the qcow2 converter and the VHD footer
         shell: powershell
-        run: .\tests\test-windows-vm.ps1
+        run: .\tests\test-windows-vm.ps1 -Qcow2Dir qcow2

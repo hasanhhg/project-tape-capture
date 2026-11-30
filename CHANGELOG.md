@@ -19,6 +19,7 @@ First public version.
 - Saving in the background, a disk guard, retry when the grabber disappears, and a
   crash-restart loop in `start-recorder.sh`.
 - `linux/install.sh`: installs the tools and checks the grabber's driver and firmware.
-- `windows-vm/`: builds an Ubuntu virtual machine in Hyper-V with only built-in Windows tools,
+- `windows-vm/`: builds an Ubuntu virtual machine in Hyper-V with only built-in Windows tools
+  (it unpacks Ubuntu's qcow2 disk image itself, no qemu-img needed),
   for the grabber over usbipd-win (picture only, no sound).
 - Tests for the recorder (fake PAL and NTSC tapes) and the Windows scripts, run on every push.

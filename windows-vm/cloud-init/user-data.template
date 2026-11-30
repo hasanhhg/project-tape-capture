@@ -16,13 +16,6 @@ users:
 ssh_pwauth: false
 
 package_update: true
-packages:
-  - ffmpeg
-  - v4l-utils
-  - alsa-utils
-  - linux-tools-common
-  # The cloud image lacks the grabber's firmware (v4l-cx231xx-avcore-01.fw). Large download.
-  - linux-firmware
 
 write_files:
   - path: /etc/modules-load.d/vhci.conf
@@ -54,9 +47,13 @@ write_files:
       arecord -l
 
 runcmd:
-  # usbip and the Hyper-V helper (lets Windows show the VM's address) must match the running kernel.
-  - [sh, -c, 'apt-get install -y "linux-tools-$(uname -r)" "linux-cloud-tools-$(uname -r)" || apt-get install -y linux-tools-generic linux-cloud-tools-generic']
+  # First the small Hyper-V helper, so Windows can show the VM's address within minutes.
+  # It and usbip must match the running kernel.
+  - [sh, -c, 'apt-get install -y linux-tools-common "linux-tools-$(uname -r)" "linux-cloud-tools-$(uname -r)" || apt-get install -y linux-tools-generic linux-cloud-tools-generic']
+  - [sh, -c, 'systemctl restart hv-kvp-daemon 2>/dev/null || true']
+  - [modprobe, vhci-hcd]
+  # Then the capture tools. linux-firmware holds the grabber's firmware
+  # (v4l-cx231xx-avcore-01.fw), which the cloud image lacks. It is a large download.
+  - [sh, -c, 'apt-get install -y ffmpeg v4l-utils alsa-utils linux-firmware']
   # On some kernels the capture drivers sit in a separate package.
   - [sh, -c, 'modinfo cx231xx >/dev/null 2>&1 || apt-get install -y "linux-modules-extra-$(uname -r)" || true']
-  - [modprobe, vhci-hcd]
-  - [sh, -c, 'systemctl restart hv-kvp-daemon 2>/dev/null || true']

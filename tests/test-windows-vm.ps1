@@ -1,6 +1,9 @@
 # Tests the parts of windows-vm\build-tapevm.ps1 that work without Hyper-V:
-# the cloud-init seed disk and the VHD footer. Run: powershell -File tests\test-windows-vm.ps1
+# the cloud-init seed disk, the qcow2 converter and the VHD footer.
+# Run: powershell -File tests\test-windows-vm.ps1 [-Qcow2Dir <folder>]
+# -Qcow2Dir: test disks made by tests/make-qcow2-fixtures.sh (on Linux, with qemu-img).
 # When run as administrator it also compares the footer with one that Windows itself writes.
+param([string]$Qcow2Dir = '')
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '..\windows-vm\build-tapevm.ps1')   # loads the functions only
@@ -41,6 +44,22 @@ try {
         $jolietName = [BitConverter]::ToString([Text.Encoding]::BigEndianUnicode.GetBytes($name))
         Assert-That ($hex.Contains($jolietName)) "seed disk keeps the lower-case name $name (Joliet)"
     }
+
+    # ---- qcow2 converter ----
+    if ($Qcow2Dir -and (Test-Path -LiteralPath (Join-Path $Qcow2Dir 'disk.raw'))) {
+        $want = (Get-FileHash -LiteralPath (Join-Path $Qcow2Dir 'disk.raw') -Algorithm SHA256).Hash
+        foreach ($kind in 'compressed', 'plain') {
+            $raw = Join-Path $tmp "$kind.raw"
+            [void](ConvertFrom-Qcow2 -Source (Join-Path $Qcow2Dir "$kind.qcow2") -Target $raw)
+            Assert-That ((Get-FileHash -LiteralPath $raw -Algorithm SHA256).Hash -eq $want) "qcow2 ($kind) unpacks to exactly the original disk"
+        }
+    }
+    else { Write-Host 'SKIP  qcow2 converter (no test disks; make them with tests/make-qcow2-fixtures.sh)' }
+    $bad = Join-Path $tmp 'not-qcow2.img'
+    [IO.File]::WriteAllText($bad, 'this is not a disk image')
+    $refused = $false
+    try { [void](ConvertFrom-Qcow2 -Source $bad -Target (Join-Path $tmp 'bad.raw')) } catch { $refused = $true }
+    Assert-That $refused 'qcow2 converter refuses a file that is not qcow2'
 
     # ---- VHD footer ----
     $size = 64MB

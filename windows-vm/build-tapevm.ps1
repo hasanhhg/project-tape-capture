@@ -6,7 +6,7 @@
 .DESCRIPTION
     Downloads the official Ubuntu cloud image, turns it into a Hyper-V disk, makes a small
     first-boot disk (cloud-init) with your SSH key, then creates and starts the VM.
-    Uses only what Windows already has: Hyper-V, tar, curl and ssh.
+    Uses only what Windows already has: Hyper-V, curl, ssh and .NET. No qemu-img needed.
 
     WARNING: with the Envivo / cx231xx grabber this VM gets the PICTURE but NO SOUND.
     For real tape recording use a Linux computer (see the README).
@@ -39,7 +39,9 @@ if (-not $Folder) { $Folder = Join-Path $HOME "Hyper-V\$Name" }
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $template = Join-Path $here 'cloud-init\user-data.template'
 $baseUrl = "https://cloud-images.ubuntu.com/releases/$UbuntuVersion/release"
-$imageFile = "ubuntu-$UbuntuVersion-server-cloudimg-amd64.tar.gz"
+# The .img is a qcow2 disk image with partitions and a boot loader. (The .tar.gz next to it
+# holds only the root file system: a disk made from that does not boot.)
+$imageFile = "ubuntu-$UbuntuVersion-server-cloudimg-amd64.img"
 $downloads = Join-Path $Folder 'download'
 $vhdx = Join-Path $Folder "$Name.vhdx"
 $seedIso = Join-Path $Folder 'seed.iso'
@@ -118,6 +120,88 @@ function Add-VhdFooter([string]$Path) {
     try { $fs.Write($footer, 0, 512) } finally { $fs.Close() }
 }
 
+# Unpacks a qcow2 disk image (the format of Ubuntu's cloud images) into a raw disk image.
+# Handles qcow2 version 2 and 3 with zlib-compressed and plain clusters; refuses what it
+# cannot read (backing files, encryption, zstd, external data, extended L2 tables).
+function ConvertFrom-Qcow2([string]$Source, [string]$Target) {
+    if (-not ('TapeVm.Qcow2' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.IO.Compression;
+
+namespace TapeVm {
+    public static class Qcow2 {
+        static ulong Be64(byte[] b, int o) { ulong v = 0; for (int i = 0; i < 8; i++) v = (v << 8) | b[o + i]; return v; }
+        static uint Be32(byte[] b, int o) { uint v = 0; for (int i = 0; i < 4; i++) v = (v << 8) | b[o + i]; return v; }
+
+        static int ReadAt(FileStream f, long pos, byte[] buf, int count) {
+            f.Position = pos;
+            int n = 0;
+            while (n < count) { int r = f.Read(buf, n, count - n); if (r <= 0) break; n += r; }
+            return n;
+        }
+
+        public static long ToRaw(string source, string target) {
+            using (var src = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20))
+            using (var dst = new FileStream(target, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20)) {
+                byte[] h = new byte[104];
+                if (ReadAt(src, 0, h, h.Length) < 72 || Be32(h, 0) != 0x514649FB) throw new InvalidDataException("not a qcow2 disk image");
+                uint version = Be32(h, 4);
+                if (Be64(h, 8) != 0) throw new InvalidDataException("qcow2 images with a backing file are not supported");
+                int bits = (int)Be32(h, 20);
+                if (bits < 9 || bits > 21) throw new InvalidDataException("unexpected qcow2 cluster size");
+                if (Be32(h, 32) != 0) throw new InvalidDataException("encrypted qcow2 images are not supported");
+                if (version >= 3 && (Be64(h, 72) & ~1UL) != 0) throw new InvalidDataException("this qcow2 image uses zstd, external data or extended L2 tables, which this script cannot read");
+                long cs = 1L << bits;
+                long size = (long)Be64(h, 24);
+                int l1n = (int)Be32(h, 36);
+                byte[] l1 = new byte[l1n * 8];
+                ReadAt(src, (long)Be64(h, 40), l1, l1.Length);
+                long perL2 = cs / 8;
+                byte[] l2 = new byte[cs], data = new byte[cs], packed = new byte[cs * 2 + 512];
+                const ulong OffsetMask = 0x00fffffffffffe00UL;
+                int shift = 62 - (bits - 8);
+                ulong packedOffsetMask = (1UL << shift) - 1, packedSectorMask = (1UL << (bits - 8)) - 1;
+                dst.SetLength(size);
+                for (int i = 0; i < l1n; i++) {
+                    long l2o = (long)(Be64(l1, i * 8) & OffsetMask);
+                    if (l2o == 0) continue;
+                    ReadAt(src, l2o, l2, (int)cs);
+                    for (long j = 0; j < perL2; j++) {
+                        long pos = (i * perL2 + j) * cs;
+                        if (pos >= size) break;
+                        int len = (int)Math.Min(cs, size - pos);
+                        ulong e = Be64(l2, (int)(j * 8));
+                        if ((e & (1UL << 62)) != 0) {
+                            long at = (long)(e & packedOffsetMask);
+                            int count = (int)((long)(((e >> shift) & packedSectorMask) + 1) * 512 - (at & 511));
+                            int got = ReadAt(src, at, packed, count);
+                            using (var z = new DeflateStream(new MemoryStream(packed, 0, got), CompressionMode.Decompress)) {
+                                int n = 0;
+                                while (n < len) { int r = z.Read(data, n, (int)cs - n); if (r <= 0) break; n += r; }
+                                if (n < len) throw new InvalidDataException("a compressed block in the image is damaged");
+                            }
+                        }
+                        else {
+                            long at = (long)(e & OffsetMask);
+                            if (at == 0 || (e & 1UL) != 0) continue;   // never written, or all zeros
+                            if (ReadAt(src, at, data, len) < len) throw new InvalidDataException("the image file is cut short");
+                        }
+                        dst.Position = pos;
+                        dst.Write(data, 0, len);
+                    }
+                }
+                return size;
+            }
+        }
+    }
+}
+'@
+    }
+    return [TapeVm.Qcow2]::ToRaw($Source, $Target)
+}
+
 # Builds the cloud-init seed disk with Windows' own disc-image writer (IMAPI2).
 function New-SeedIso([string]$SourceDir, [string]$IsoPath) {
     if (-not ('TapeVm.IsoWriter' -as [type])) {
@@ -174,7 +258,7 @@ try {
         if (Get-VMSwitch -Name $Switch -ErrorAction SilentlyContinue) { Write-Ok "network switch '$Switch' found" }
         else { Write-Problem "network switch '$Switch' not found. Get-VMSwitch lists the ones you have." }
     }
-    foreach ($tool in 'tar.exe', 'curl.exe', 'ssh.exe', 'ssh-keygen.exe') {
+    foreach ($tool in 'curl.exe', 'ssh.exe', 'ssh-keygen.exe') {
         if (Get-Command $tool -ErrorAction SilentlyContinue) { Write-Ok "$tool found" }
         else { Write-Problem "$tool not found. It comes with Windows 10 (1803) and Windows 11; for ssh turn on the optional feature 'OpenSSH Client'." }
     }
@@ -228,18 +312,18 @@ try {
     else {
         $expected = ($line -split '\s+')[0]
         Write-Ok "Ubuntu lists $imageFile, SHA256 $expected"
-        $tarPath = Join-Path $downloads $imageFile
-        if ($DryRun) { Write-Plan "download $baseUrl/$imageFile (about 0.8 GB) to $downloads and check that SHA256" }
+        $imgPath = Join-Path $downloads $imageFile
+        if ($DryRun) { Write-Plan "download $baseUrl/$imageFile (about 0.9 GB) to $downloads and check that SHA256" }
         else {
             New-Item -ItemType Directory -Force -Path $downloads | Out-Null
-            if ((Test-Path -LiteralPath $tarPath) -and (Get-FileHash -LiteralPath $tarPath -Algorithm SHA256).Hash -eq $expected) {
+            if ((Test-Path -LiteralPath $imgPath) -and (Get-FileHash -LiteralPath $imgPath -Algorithm SHA256).Hash -eq $expected) {
                 Write-Ok 'already downloaded earlier'
             }
             else {
-                Invoke-Native { curl.exe -fL --progress-bar -o $tarPath "$baseUrl/$imageFile" }
+                Invoke-Native { curl.exe -fL --progress-bar -o $imgPath "$baseUrl/$imageFile" }
                 if ($LASTEXITCODE -ne 0) { throw 'download failed. Run the script again to retry.' }
-                $got = (Get-FileHash -LiteralPath $tarPath -Algorithm SHA256).Hash
-                if ($got -ne $expected) { Remove-Item -LiteralPath $tarPath; throw "the download is damaged (SHA256 $got). It was deleted; run the script again." }
+                $got = (Get-FileHash -LiteralPath $imgPath -Algorithm SHA256).Hash
+                if ($got -ne $expected) { Remove-Item -LiteralPath $imgPath; throw "the download is damaged (SHA256 $got). It was deleted; run the script again." }
                 Write-Ok "downloaded, SHA256 matches Ubuntu's list"
             }
         }
@@ -247,7 +331,7 @@ try {
 
     # ---------------------------------------------------------------------------------------
     Write-Step "Hyper-V disk ($DiskGB GB, takes space only as it fills)"
-    if ($DryRun) { Write-Plan "unpack the raw disk with tar, add a VHD footer, convert it to $vhdx and grow it to $DiskGB GB" }
+    if ($DryRun) { Write-Plan "unpack Ubuntu's qcow2 disk to a raw disk, add a VHD footer, convert it to $vhdx and grow it to $DiskGB GB" }
     else {
         if (Test-Path -LiteralPath $vhdx) {
             $user = Get-VM | Get-VMHardDiskDrive | Where-Object { $_.Path -eq $vhdx }
@@ -258,16 +342,9 @@ try {
         $work = Join-Path $Folder 'work'
         if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
         New-Item -ItemType Directory -Path $work | Out-Null
-        Write-Host '    unpacking (about 3.5 GB)...'
-        Invoke-Native { tar.exe -xzf $tarPath -C $work }
-        if ($LASTEXITCODE -ne 0) { throw 'unpacking the download failed' }
-        $raw = Get-ChildItem -LiteralPath $work -Filter *.img -Recurse | Sort-Object Length -Descending | Select-Object -First 1
-        if (-not $raw) { throw 'no .img disk found inside the download' }
-        $head = New-Object byte[] 4
-        $fs = [IO.File]::OpenRead($raw.FullName); [void]$fs.Read($head, 0, 4); $fs.Close()
-        if ($head[0] -eq 0x51 -and $head[1] -eq 0x46 -and $head[2] -eq 0x49) { throw 'the download holds a qcow2 disk, not a raw one; this script cannot convert that' }
-        $vhd = [IO.Path]::ChangeExtension($raw.FullName, '.vhd')
-        Move-Item -LiteralPath $raw.FullName -Destination $vhd
+        $vhd = Join-Path $work 'disk.vhd'
+        Write-Host '    unpacking the qcow2 disk (about 3.5 GB)...'
+        [void](ConvertFrom-Qcow2 -Source $imgPath -Target $vhd)
         Add-VhdFooter $vhd
         Write-Host '    converting to VHDX...'
         Convert-VHD -Path $vhd -DestinationPath $vhdx -VHDType Dynamic
@@ -306,6 +383,7 @@ try {
         }
         else {
             Write-Ok "VM address $ip"
+            Write-Host '    waiting until the installs inside the VM are done (on a slow connection this can take half an hour)...'
             Invoke-Native { ssh-keygen.exe -R $ip -f "$HOME\.ssh\tapevm_known_hosts" 2>$null | Out-Null }
             Invoke-Native {
                 ssh.exe -i $SshKey -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$knownHosts -o ConnectTimeout=20 "$UserName@$ip" `
