@@ -50,7 +50,7 @@ jobs:
         shell: pwsh
         run: |
           Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
-          $found = Invoke-ScriptAnalyzer -Path windows-vm, tests -Recurse -Severity Error
+          $found = 'windows-vm', 'tests' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Severity Error }
           $found | Format-Table -AutoSize
           if ($found) { exit 1 }
 
