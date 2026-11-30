@@ -4,7 +4,7 @@ All notable changes are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - not released yet
+## [1.0.0] - 2026-11-30
 
 First public version.
 
@@ -23,3 +23,5 @@ First public version.
   (it unpacks Ubuntu's qcow2 disk image itself, no qemu-img needed),
   for the grabber over usbipd-win (picture only, no sound).
 - Tests for the recorder (fake PAL and NTSC tapes) and the Windows scripts, run on every push.
+
+[1.0.0]: https://github.com/hasanhhg/project-tape-capture/releases/tag/v1.0.0
