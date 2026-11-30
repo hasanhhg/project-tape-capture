@@ -24,4 +24,4 @@ First public version.
   for the grabber over usbipd-win (picture only, no sound).
 - Tests for the recorder (fake PAL and NTSC tapes) and the Windows scripts, run on every push.
 
-[1.0.0]: https://github.com/hasanhhg/project-tape-capture/releases/tag/v1.0.0
+[1.0.0]: https://github.com/hasanhhg/project-vhs-to-digital/releases/tag/v1.0.0

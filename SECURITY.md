@@ -3,7 +3,7 @@
 ## Reporting a problem
 
 Please do not open a public issue for a security problem. Use **Report a vulnerability** on
-the repository's [Security tab](https://github.com/hasanhhg/project-tape-capture/security) instead. Only the maintainers can read it.
+the repository's [Security tab](https://github.com/hasanhhg/project-vhs-to-digital/security) instead. Only the maintainers can read it.
 Fixes go into the `main` branch, which is the only supported version.
 
 ## Good to know before you use it

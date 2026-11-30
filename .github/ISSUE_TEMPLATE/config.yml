@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question or idea
-    url: https://github.com/hasanhhg/project-tape-capture/discussions
+    url: https://github.com/hasanhhg/project-vhs-to-digital/discussions
     about: Ask how to do something, or share an idea, in Discussions.
   - name: Security problem
-    url: https://github.com/hasanhhg/project-tape-capture/security/advisories/new
+    url: https://github.com/hasanhhg/project-vhs-to-digital/security/advisories/new
     about: Report it privately, not in a public issue.

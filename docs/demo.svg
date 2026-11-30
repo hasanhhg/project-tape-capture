@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="236" viewBox="0 0 960 236" role="img" aria-label="Terminal showing the recorder start, catch a tape when the camera plays, and save it with a check line">
-  <title>tape-capture recording a tape (example output)</title>
+  <title>VHS to Digital recording a tape (example output)</title>
   <rect width="960" height="236" rx="10" fill="#0d1117"/>
   <path d="M10 0h940a10 10 0 0 1 10 10v24H0V10A10 10 0 0 1 10 0z" fill="#161b22"/>
   <circle cx="22" cy="17" r="6" fill="#ff5f57"/>

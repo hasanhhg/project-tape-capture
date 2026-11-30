@@ -1,14 +1,14 @@
-# tape-capture
+# VHS to Digital
 
-[![tests](https://github.com/hasanhhg/project-tape-capture/actions/workflows/tests.yml/badge.svg)](https://github.com/hasanhhg/project-tape-capture/actions/workflows/tests.yml)
+[![tests](https://github.com/hasanhhg/project-vhs-to-digital/actions/workflows/tests.yml/badge.svg)](https://github.com/hasanhhg/project-vhs-to-digital/actions/workflows/tests.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![platform: Linux](https://img.shields.io/badge/platform-Linux-informational)
-![tapes: Video8, Hi8, VHS](https://img.shields.io/badge/tapes-Video8%20%7C%20Hi8%20%7C%20VHS-orange)
+![tapes: VHS, Video8, Hi8](https://img.shields.io/badge/tapes-VHS%20%7C%20Video8%20%7C%20Hi8-orange)
 
-**Digitize old camcorder tapes (Video8, Hi8, VHS) without babysitting them.**
+**Turn old VHS, Video8 and Hi8 tapes into digital files, without babysitting them.**
 
-Connect the camera to a cheap USB video grabber, plug the grabber into a Linux computer, and
-press play. The recorder starts by itself, notices when the tape has ended, trims the empty
+Connect the VCR or camcorder to a cheap USB video grabber, plug the grabber into a Linux
+computer, and press play. The recorder starts by itself, notices when the tape has ended, trims the empty
 blue screen, checks the result, and is ready for the next tape straight away.
 
 ![The recorder starts, catches a tape when the camera plays, and saves it with a check line](docs/demo.svg)
@@ -80,7 +80,7 @@ to step 6.
 
 | Part | Tested with | Notes |
 |---|---|---|
-| Camcorder or tape player | Sony Handycam (Video8), PAL | Needs a yellow VIDEO output and an AUDIO output. A VHS player works the same way. |
+| VCR or camcorder | Sony Handycam (Video8), PAL | Needs a yellow VIDEO output and an AUDIO output. A VHS player connects the same way, through the same plugs, but has not been tested yet: please send a hardware report if you try one. |
 | USB grabber | Envivo "VHS to DVD Maker" **ENV-1335** (USB id `1d19:6108`) | Conexant cx231xx chip. Also sold under other names, for example Bauhn DVD Maker DK8723. Other cx231xx grabbers (Hauppauge USB-Live2) should work. |
 | Computer | Small Intel mini PC, Ubuntu with Linux kernel 7.0, ffmpeg 8 | Ubuntu 24.04 or newer, or Debian. An old laptop is enough: recording uses about one processor core. |
 | Disk space | | About **4 GB per hour** of tape, plus 15 GB spare. An external disk is fine. |
@@ -100,7 +100,7 @@ to step 6.
 | Cheap "AV to USB2.0" sticks (MacroSilicon) | `534d:0021` | no | no | Not supported: they compress the picture to 720x480 MJPEG |
 
 Run `lsusb` on Linux to see the USB id of your grabber. Tried a grabber, camera or player?
-Please [send a hardware report](https://github.com/hasanhhg/project-tape-capture/issues/new?template=hardware_report.yml),
+Please [send a hardware report](https://github.com/hasanhhg/project-vhs-to-digital/issues/new?template=hardware_report.yml),
 also when it did not work. Every report goes into this list.
 
 ## Choose your route
@@ -133,8 +133,8 @@ The rest of this page follows route A. Routes B and C are described [further dow
 Open a terminal on the Linux computer and run:
 
 ```sh
-git clone https://github.com/hasanhhg/project-tape-capture.git
-cd project-tape-capture/linux
+git clone https://github.com/hasanhhg/project-vhs-to-digital.git
+cd project-vhs-to-digital/linux
 ./install.sh
 ```
 
@@ -309,8 +309,8 @@ This uses the same Linux driver as route A, but it has not been tested.
    ```sh
    sudo add-apt-repository -y universe
    sudo apt-get update && sudo apt-get install -y git ffmpeg v4l-utils alsa-utils
-   git clone https://github.com/hasanhhg/project-tape-capture.git
-   cd project-tape-capture/linux
+   git clone https://github.com/hasanhhg/project-vhs-to-digital.git
+   cd project-vhs-to-digital/linux
    TAPECAP_DIR="/media/ubuntu/<your disk>/tapes" ./start-recorder.sh
    ```
 
@@ -471,10 +471,10 @@ docs/                   pictures for this README
 
 Help is very welcome, and you do not need to be a developer:
 
-- **Tried it?** Send a [hardware report](https://github.com/hasanhhg/project-tape-capture/issues/new?template=hardware_report.yml),
+- **Tried it?** Send a [hardware report](https://github.com/hasanhhg/project-vhs-to-digital/issues/new?template=hardware_report.yml),
   so the [compatible hardware](#compatible-hardware) list grows.
-- **Something broken?** Open a [bug report](https://github.com/hasanhhg/project-tape-capture/issues/new?template=bug_report.yml).
-- **A question?** Ask in [Discussions](https://github.com/hasanhhg/project-tape-capture/discussions).
+- **Something broken?** Open a [bug report](https://github.com/hasanhhg/project-vhs-to-digital/issues/new?template=bug_report.yml).
+- **A question?** Ask in [Discussions](https://github.com/hasanhhg/project-vhs-to-digital/discussions).
 - **Want to change code?** Read [CONTRIBUTING.md](CONTRIBUTING.md). Everything can be tested
   without a camera, with the built-in fake tape.
 

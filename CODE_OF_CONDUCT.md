@@ -11,4 +11,4 @@ Harassment, insults and sharing other people's private information are not accep
 Maintainers may edit or remove comments and block people who do not follow these rules.
 
 To report a problem privately, use **Report a vulnerability** on the repository's
-[Security tab](https://github.com/hasanhhg/project-tape-capture/security). Only the maintainers can read it.
+[Security tab](https://github.com/hasanhhg/project-vhs-to-digital/security). Only the maintainers can read it.

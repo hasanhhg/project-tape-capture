@@ -13,7 +13,7 @@ random.seed(42)
 k = 1024
 size = 2 * k * k + 96 * k  # ends in a partial 64 KiB cluster
 data = bytes(random.getrandbits(8) for _ in range(512 * k))          # does not compress
-data += (b"tape-capture test pattern 0123456789\n" * 20000)[:512 * k]  # compresses well
+data += (b"vhs-to-digital test pattern 0123456789\n" * 20000)[:512 * k]  # compresses well
 data += bytes(512 * k)                                               # zeros: not stored
 data += (b"\x55\xaa" * size)[:size - len(data)]
 open(sys.argv[1], "wb").write(data)

@@ -6,16 +6,16 @@ old tapes.
 ## The most useful things you can do
 
 1. **Report your hardware.** Did it work with your grabber, camera or VHS player? Open a
-   [hardware report](https://github.com/hasanhhg/project-tape-capture/issues/new?template=hardware_report.yml), also when it did *not*
+   [hardware report](https://github.com/hasanhhg/project-vhs-to-digital/issues/new?template=hardware_report.yml), also when it did *not*
    work. These reports build the compatibility list in the README.
-2. **Report a bug.** Use the [bug report](https://github.com/hasanhhg/project-tape-capture/issues/new?template=bug_report.yml) form and
+2. **Report a bug.** Use the [bug report](https://github.com/hasanhhg/project-vhs-to-digital/issues/new?template=bug_report.yml) form and
    paste the output it asks for.
 3. **Improve the README.** If a step confused you, it will confuse others. Small fixes are
    very welcome.
 4. **Fix the sound in the Windows virtual machine** (route C). See the README for what is
    known so far.
 
-Questions go to [Discussions](https://github.com/hasanhhg/project-tape-capture/discussions), not issues.
+Questions go to [Discussions](https://github.com/hasanhhg/project-vhs-to-digital/discussions), not issues.
 
 ## Privacy first
 
