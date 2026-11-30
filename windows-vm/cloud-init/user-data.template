@@ -1,0 +1,62 @@
+#cloud-config
+# First-boot setup of the Ubuntu VM that build-tapevm.ps1 creates.
+# build-tapevm.ps1 replaces __HOSTNAME__, __USER__ and __SSH_KEY__ before it builds the seed ISO.
+# Never call the user "tape": Ubuntu already has a system group "tape" (for tape drives), so
+# cloud-init cannot create that user and silently creates nobody.
+hostname: __HOSTNAME__
+users:
+  - name: __USER__
+    gecos: Tape capture
+    groups: [sudo, video, audio]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "__SSH_KEY__"
+ssh_pwauth: false
+
+package_update: true
+packages:
+  - ffmpeg
+  - v4l-utils
+  - alsa-utils
+  - linux-tools-common
+  # The cloud image lacks the grabber's firmware (v4l-cx231xx-avcore-01.fw). Large download.
+  - linux-firmware
+
+write_files:
+  - path: /etc/modules-load.d/vhci.conf
+    content: |
+      vhci-hcd
+  - path: /etc/modprobe.d/cx231xx.conf
+    content: |
+      # Over usbipd-win the driver's default isochronous mode delivers no frames at all.
+      # Bulk mode gives picture. Sound does not work in either mode (see the README).
+      options cx231xx transfer_mode=0
+  - path: /usr/local/bin/attach-grabber
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      # Attaches the USB grabber that Windows shares with "usbipd bind".
+      # Usage: attach-grabber <busid>    (the busid from "usbipd list" on Windows, like 1-2)
+      # On Hyper-V's Default Switch the Windows host is this VM's default gateway.
+      host="${2:-$(ip route | awk '/^default/ {print $3; exit}')}"
+      sudo modprobe vhci-hcd
+      if [ -z "$1" ]; then
+          echo "Usage: attach-grabber <busid>"
+          echo "USB devices Windows shares right now (host $host):"
+          sudo usbip list -r "$host"
+          exit 1
+      fi
+      sudo usbip attach -r "$host" -b "$1" || exit 1
+      sleep 5
+      v4l2-ctl --list-devices
+      arecord -l
+
+runcmd:
+  # usbip and the Hyper-V helper (lets Windows show the VM's address) must match the running kernel.
+  - [sh, -c, 'apt-get install -y "linux-tools-$(uname -r)" "linux-cloud-tools-$(uname -r)" || apt-get install -y linux-tools-generic linux-cloud-tools-generic']
+  # On some kernels the capture drivers sit in a separate package.
+  - [sh, -c, 'modinfo cx231xx >/dev/null 2>&1 || apt-get install -y "linux-modules-extra-$(uname -r)" || true']
+  - [modprobe, vhci-hcd]
+  - [sh, -c, 'systemctl restart hv-kvp-daemon 2>/dev/null || true']

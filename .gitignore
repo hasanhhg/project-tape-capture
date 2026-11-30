@@ -1,0 +1,29 @@
+# recordings and test output
+*.mkv
+*.mp4
+*.mov
+*.avi
+*.log
+tapes/
+# VM build output: never commit disk images or seed disks
+*.vhd
+*.vhdx
+*.avhdx
+*.iso
+*.img
+*.tar.gz
+download/
+work/
+seed/
+# keys and secrets
+*_ed25519
+*.pem
+.env
+known_hosts
+# python and editors
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
