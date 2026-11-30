@@ -4,10 +4,10 @@
 
 Updated: 2026-11-30, Claude
 
-- Done: first public release: Linux recorder, install script, Hyper-V VM build script, README.
+- Done: recorder, VM script (now reads Ubuntu's qcow2 disk), tests and CI green, community files.
 - Busy: nothing.
-- Next: nothing planned; answer issues if people open them.
-- Watch: this repo is public, so check every change for personal details before pushing.
+- Next: GitHub release v1.0.0 (CHANGELOG ready) once the owner says "release".
+- Watch: the fixed VM disk has not been boot-tested yet. Public repo: no personal details.
 
 ## Rules for this repo
 
